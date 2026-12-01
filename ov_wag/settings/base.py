@@ -269,13 +269,13 @@ SOCIALACCOUNT_PROVIDERS = {
             {
                 'provider_id': 'authentik',
                 'name': 'Authentik',
-                'client_id': os.environ.get('OIDC_CLIENT_ID'),
-                'secret': os.environ.get('OIDC_CLIENT_SECRET'),
+                'client_id': env.get('OIDC_CLIENT_ID'),
+                'secret': env.get('OIDC_CLIENT_SECRET'),
                 'settings': {
                     # Authentik issuer URL: https://<authentik>/application/o/<slug>/
                     # allauth appends /.well-known/openid-configuration, so a
                     # trailing slash would produce a '//' path that Authentik 404s.
-                    'server_url': (os.environ.get('OIDC_SERVER_URL') or '').rstrip('/'),
+                    'server_url': (env.get('OIDC_SERVER_URL') or '').rstrip('/'),
                     'fetch_userinfo': True,
                     # Authentik's default email scope always reports email_verified as
                     # false, so allauth would never link an existing account by email.
@@ -296,13 +296,13 @@ SOCIALACCOUNT_FORMS = {'signup': 'ov_wag.forms.SocialSignupForm'}
 # Authentik groups (the `groups` claim) that grant Wagtail access at sign-in, see
 # ov_wag/auth.py. Access is only ever granted, never revoked, so users managed by
 # hand in Wagtail are unaffected.
-OIDC_EDITOR_GROUP = os.environ.get('OIDC_EDITOR_GROUP', 'ov-editors')
-OIDC_MODERATOR_GROUP = os.environ.get('OIDC_MODERATOR_GROUP', 'ov-moderators')
-OIDC_ADMIN_GROUP = os.environ.get('OIDC_ADMIN_GROUP', 'ov-admins')
+OIDC_EDITOR_GROUP = env.get('OIDC_EDITOR_GROUP', 'ov-editors')
+OIDC_MODERATOR_GROUP = env.get('OIDC_MODERATOR_GROUP', 'ov-moderators')
+OIDC_ADMIN_GROUP = env.get('OIDC_ADMIN_GROUP', 'ov-admins')
 # Wagtail groups given to members of OIDC_EDITOR_GROUP and OIDC_MODERATOR_GROUP.
 # These are Wagtail's built-in groups: Moderators can also publish, Editors cannot.
 OIDC_WAGTAIL_EDITOR_GROUP = 'Editors'
 OIDC_WAGTAIL_MODERATOR_GROUP = 'Moderators'
-GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID')
+GOOGLE_CLIENT_ID = env.get('GOOGLE_CLIENT_ID')
 LOGIN_CALLBACK_URL = WAGTAILADMIN_BASE_URL + '/accounts/oidc/authentik/login/callback/'
 LOGIN_REDIRECT_URL = WAGTAILADMIN_BASE_URL + '/admin/'
