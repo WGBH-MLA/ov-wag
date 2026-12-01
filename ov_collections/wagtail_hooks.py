@@ -9,4 +9,3 @@ def global_admin_css():
         '<link rel="stylesheet" href="{}">',
         static('ov_collections/css/admin.css'),
     )
-
