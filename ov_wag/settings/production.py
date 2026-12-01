@@ -1,6 +1,8 @@
 from contextlib import suppress
 from os import environ as env
 
+from wagtail import __version__ as wagtail_version
+
 from ov_wag.settings.base import *  # noqa F403
 from ov_wag.utils import environ_bool
 
@@ -26,6 +28,12 @@ AWS_SECRET_ACCESS_KEY = env.get('AWS_SECRET_ACCESS_KEY')
 AWS_S3_FILE_OVERWRITE = False
 AWS_S3_REGION_NAME = env.get('AWS_S3_REGION_NAME', 'us-east-1')
 
+# Static files aren't hashed, and the bucket is shared by every environment
+# (dev, PR previews, ...). Namespace them by Wagtail version so an environment
+# on another version can't overwrite or block (collectstatic skips files that
+# are older than the copy in S3) the admin JS/CSS this version needs.
+STATIC_LOCATION = f'static/{wagtail_version}'
+
 STORAGES = {
     'default': {
         'BACKEND': 'storages.backends.s3.S3Storage',
@@ -34,7 +42,7 @@ STORAGES = {
     'staticfiles': {
         'BACKEND': 'storages.backends.s3.S3Storage',
         'OPTIONS': {
-            'location': 'static',
+            'location': STATIC_LOCATION,
             'querystring_auth': False,
             'default_acl': 'public-read',
         },
