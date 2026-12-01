@@ -1,18 +1,17 @@
+from typing import ClassVar
 from django.urls import reverse
-from wagtail import hooks
 from wagtail.admin.panels import FieldPanel, Panel
 from wagtail.admin.ui.tables import Column
 from wagtail.snippets.views.snippets import SnippetViewSet
 from taggit.models import Tag
-
+from aapb_exhibits.models import AAPBExhibitTag
+from exhibits.models import OpenVaultExhibitTag
 from ov_collections.models import OVCollectionTag
+from aapb_collections.models import AAPBCollectionTag
 
 
 def _tag_through_models():
     """All TaggedItemBase through-models that link pages to tags."""
-    from aapb_collections.models import AAPBCollectionTag
-    from aapb_exhibits.models import AAPBExhibitTag
-    from exhibits.models import OpenVaultExhibitTag
 
     return (
         OVCollectionTag,
@@ -29,7 +28,7 @@ def tagged_pages(tag):
         return pages
     for through_model in _tag_through_models():
         tagged_items = through_model.objects.filter(tag=tag).select_related(
-            "content_object"
+            'content_object'
         )
         for item in tagged_items:
             page = item.content_object
@@ -57,31 +56,33 @@ class RelatedPagesPanel(Panel):
     """Read-only panel listing the pages that use the current tag."""
 
     class BoundPanel(Panel.BoundPanel):
-        template_name = "ov_collections/panels/related_pages.html"
+        template_name = 'ov_collections/panels/related_pages.html'
 
         def get_context_data(self, parent_context=None):
             context = super().get_context_data(parent_context)
             tag = self.instance
             related_pages = []
             for page in tagged_pages(tag):
-                page.edit_url = reverse(
-                    "wagtailadmin_pages:edit", args=[page.pk]
-                )
+                page.edit_url = reverse('wagtailadmin_pages:edit', args=[page.pk])
                 related_pages.append(page)
-            context["related_pages"] = related_pages
+            context['related_pages'] = related_pages
             return context
 
 
 class TagsSnippetViewSet(SnippetViewSet):
-    panels = [
-        FieldPanel("name"),
-        FieldPanel("slug"),
-        RelatedPagesPanel(heading="Pages with this tag"),
+    panels: ClassVar = [
+        FieldPanel('name'),
+        FieldPanel('slug'),
+        RelatedPagesPanel(heading='Pages with this tag'),
     ]
     model = Tag
-    icon = "tag"
+    icon = 'tag'
     add_to_admin_menu = True
-    menu_label = "Tags"
+    menu_label = 'Tags'
     menu_order = 400
-    list_display = ["name", "slug", PageCountColumn("page_count", label="Pages")]
-    search_fields = ("name",)
+    list_display: ClassVar = [
+        'name',
+        'slug',
+        PageCountColumn('page_count', label='Pages'),
+    ]
+    search_fields = ('name',)

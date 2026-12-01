@@ -11,12 +11,12 @@ class TagFilter(BaseFilterBackend):
     """
 
     def filter_queryset(self, request, queryset, view):
-        tag_param = request.GET.get("tag")
+        tag_param = request.GET.get('tag')
         if not tag_param:
             return queryset
 
-        for value in tag_param.split(","):
-            value = value.strip()
+        for values in tag_param.split(','):
+            value = values.strip()
             if value:
                 queryset = queryset.filter(
                     Q(tags__slug=value) | Q(tags__name__iexact=value)

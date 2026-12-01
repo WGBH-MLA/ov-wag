@@ -16,8 +16,13 @@ from modelcluster.fields import ParentalKey
 from modelcluster.contrib.taggit import ClusterTaggableManager
 from taggit.models import TaggedItemBase
 
+
 class OVCollectionTag(TaggedItemBase):
-    content_object = ParentalKey('ov_collections.OpenVaultCollection', on_delete=models.CASCADE, related_name='tagged_items')
+    content_object = ParentalKey(
+        'ov_collections.OpenVaultCollection',
+        on_delete=models.CASCADE,
+        related_name='tagged_items',
+    )
 
 
 class BaseCollection(HeadlessMixin, Page):

@@ -45,20 +45,24 @@ class DurationBlock(FieldBlock):
     class Meta:
         icon = 'time'
 
+
 class CustomImageBlock(ImageBlock):
     """Custom ImageBlock that allows specifying a rendition for the API representation.
-    
-    Note: this is not used directly in Wagtail, but is used by the AAPBRecordsBlock to specify a rendition for the thumbnail field.
+
+    Note: this is not used directly in Wagtail, but is used by the AAPBRecordsBlock to
+    specify a rendition for the thumbnail field.
 
     """
+
     def __init__(self, rendition=None, *args, **kwargs):
         self.rendition = rendition
         super().__init__(*args, **kwargs)
-        
+
     def get_api_representation(self, value, context=None):
         if value:
             return ImageRenditionField(self.rendition).to_representation(value)
         return None
+
 
 class AAPBRecordsBlock(StructBlock):
     """AAPB Records block
@@ -88,7 +92,7 @@ class AAPBRecordsBlock(StructBlock):
 
     thumbnail = CustomImageBlock(
         required=False,
-        help_text='Optional thumbnail for the group. If not provided, the first record will be used as the thumbnail.',
+        help_text='Optional thumbnail for the group. If not provided, the first record will be used as the thumbnail.',  # noqa: E501
         rendition='width-400',
     )
 
@@ -151,6 +155,7 @@ class AAPBRecordsBlock(StructBlock):
         results['guids'] = value.get('guids').split()
         return results
 
+
 AAPB_BLOCK_TYPES = [
     'interviews',
     'archival_footage',
@@ -159,6 +164,7 @@ AAPB_BLOCK_TYPES = [
     'programs',
     'related_content',
 ]
+
 
 class ExternalVideoBlock(StructBlock):
     """External Video block
@@ -184,6 +190,7 @@ class ExternalVideoBlock(StructBlock):
         help_text='The title of this video',
         features=['italic'],
     )
+
 
 class VimeoVideoBlock(ExternalVideoBlock):
     """Vimeo Video block
