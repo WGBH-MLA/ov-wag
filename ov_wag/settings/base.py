@@ -123,12 +123,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 DATABASES = {
     'default': {
-        'ENGINE': env.get('OV_DB_ENGINE', 'django.db.backends.postgresql'),
-        'HOST': env.get('OV_DB_HOST'),
-        'PORT': env.get('OV_DB_PORT', '5432'),
-        'NAME': env.get('OV_DB_NAME'),
-        'USER': env.get('OV_DB_USER'),
-        'PASSWORD': env.get('OV_DB_PASSWORD'),
+        'ENGINE': env.get('DB_ENGINE', 'django.db.backends.postgresql'),
+        'HOST': env.get('DB_HOST'),
+        'PORT': env.get('DB_PORT', '5432'),
+        'NAME': env.get('DB_NAME'),
+        'USER': env.get('DB_USER'),
+        'PASSWORD': env.get('DB_PASSWORD'),
     }
 }
 
