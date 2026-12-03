@@ -16,6 +16,7 @@ dependencies = [
     "django-allauth[socialaccount]>=65.14.3,<65.20",
     "elasticsearch>=8.18.1,<9.6.0",
     "wagtail-footnotes>=0.13,<0.16",
+    "django-hosts>=7.0.0",
     "wagtail>=8.1.0,<8.2.0",
 ]
 
@@ -62,7 +63,7 @@ build-backend = "uv_build"
 extend-exclude = 'migrations'
 
 [tool.ruff]
-extend-exclude = ['migrations', 'docs/**/*.ipynb']
+extend-exclude = ['migrations', 'docs/**/*.ipynb', 'docs/dev']
 
 [tool.ruff.lint]
 select = [

@@ -21,3 +21,13 @@ def before_publish_page(request, page):
             messages.error(request, 'Error publishing page')
             return redirect('wagtailadmin_pages:edit', page.id)
     return None
+
+
+@hooks.register('register_icons')
+def register_icons(icons):
+    return [
+        *icons,
+        'icons/vimeo.svg',
+        'icons/youtube.svg',
+        # "icons/aapb.svg",
+    ]

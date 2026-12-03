@@ -23,14 +23,14 @@ Use `ov -h` to see the available commands and usage.
 In the root directory, create a file called `.env` with the following contents:
 
 ```bash title="ov-wag/.env"
-OV_DB_ENGINE=django.db.backends.postgresql
-OV_DB_PORT=5432
-OV_DB_NAME=ov
-OV_DB_USER=postgres
-OV_DB_PASSWORD="YOUR POSTGRES PASSWORD HERE"
+DB_ENGINE=django.db.backends.postgresql
+DB_PORT=5432
+DB_NAME=ov
+DB_USER=postgres
+DB_PASSWORD="YOUR POSTGRES PASSWORD HERE"
 
-OV_BASE_URL=http://localhost:3000
-OV_ADMIN_BASE_URL=http://localhost:8000
+WAGTAIL_BASE_URL=http://localhost:3000
+WAGTAILADMIN_BASE_URL=http://localhost:8000
 ```
 
 ### 2. (Optional) Build the backend

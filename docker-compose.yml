@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   wagtail:
@@ -22,9 +22,9 @@ services:
     ports:
       - 5432:5432
     environment:
-      - POSTGRES_DB=${OV_DB_NAME}
-      - POSTGRES_USER=${OV_DB_USER}
-      - POSTGRES_PASSWORD=${OV_DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
     volumes:
       - db:/var/lib/postgresql/data
 
@@ -34,7 +34,7 @@ services:
       context: ../ov-frontend
       target: dev
     environment:
-      - OV_API_URL=http://wagtail:8000
+      - WAGTAILAPI_BASE_URL=http://wagtail:8000
     volumes:
       - ../ov-frontend:/app
     ports:
