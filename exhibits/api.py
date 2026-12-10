@@ -33,6 +33,7 @@ class ExhibitsAPIViewSet(PagesAPIViewSet):
         'cover_image',
         'cover_thumb',
         'hero_image',
+        'hero_thumb',
         'authors',
         'featured',
         'tags',
