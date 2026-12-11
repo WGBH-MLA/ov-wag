@@ -1,4 +1,4 @@
-FROM python:3.14-slim as base
+FROM python:3.14-slim AS base
 
 WORKDIR /app
 COPY docker_entrypoints /docker_entrypoints
@@ -26,7 +26,7 @@ COPY tags tags
 
 ### Test ###
 # Build the test image, which includes the test applications
-FROM base as test
+FROM base AS test
 # Install the test requirements
 RUN pip install .[test]
 
@@ -34,7 +34,7 @@ ENTRYPOINT /docker_entrypoints/test.sh
 
 ### Production ###
 # Build the production image, with the application server
-FROM base as production
+FROM base AS production
 
 # Create directory for logs
 RUN mkdir -p /logs
@@ -51,4 +51,4 @@ EXPOSE 80
 # Install the application server
 RUN pip install .[production]
 
-ENTRYPOINT /docker_entrypoints/deploy.sh
+ENTRYPOINT ["/docker_entrypoints/deploy.sh"]

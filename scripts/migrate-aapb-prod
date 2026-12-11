@@ -1,0 +1,66 @@
+#!/bin/bash
+
+APP_NAME="openvault-backend"
+NAMESPACE="openvault"
+
+echo "Getting backend pod name for $APP_NAME..."
+POD=$(kubectl -n $NAMESPACE get pods --selector app.kubernetes.io/controller=backend,app.kubernetes.io/instance=$APP_NAME -o name)
+POD=${POD#pod/}
+echo "Using pod: $POD"
+
+echo "Installing CMLess on $POD..."
+kubectl -n $NAMESPACE exec -it $POD -- bash -c 'pip install cmless'
+
+echo "Applying new migrations on $POD..."
+kubectl -n $NAMESPACE exec -it $POD -- python manage.py migrate
+
+echo "Creating AAPB Home page on $POD and renaming existing Home page to 'Open Vault'..."
+kubectl -n $NAMESPACE exec -it $POD -- python manage.py shell -c '
+from wagtail.models import Page, Site
+from home.models import AAPBHomePage
+
+root = Page.objects.get(id=1)
+
+ov = Page.objects.get(id=3)
+ov.specific.title = "Open Vault"
+ov.specific.save_revision().publish()
+
+ov_site = Site.objects.get(hostname="localhost")
+ov_site.site_name = "Open Vault"
+ov_site.save()
+
+aapb = AAPBHomePage(title="AAPB", slug="aapb")
+root.add_child(instance=aapb)
+aapb.save_revision().publish()
+
+aapb_site = Site(hostname="aapb", site_name="American Archive", root_page=aapb)
+aapb_site.save()
+'
+
+echo "Copying collections and exhibits files to pod $POD..."
+kubectl -n $NAMESPACE cp collections.json $POD:collections.json
+kubectl -n $NAMESPACE cp exhibits.json $POD:exhibits.json
+kubectl -n $NAMESPACE cp ../docs/dev/migrate-collections.py $POD:migrate-collections.py
+kubectl -n $NAMESPACE cp ../docs/dev/migrate-exhibits.py $POD:migrate-exhibits.py
+
+
+echo "Migrating collections on $POD..."
+kubectl -n $NAMESPACE exec -it $POD -- python migrate-collections.py
+
+
+echo "Renaming slugs for 'zoom' and 'le-show' on $POD to avoid Wagtail slug conflicts..."
+kubectl -n $NAMESPACE exec -it $POD -- python manage.py shell -c '
+def rename_slug(old_slug, new_slug):
+    try:
+        p = Page.objects.get(slug=old_slug)
+        p.slug = new_slug
+        p.save()
+    except Page.DoesNotExist:
+        print(f"Page with slug {old_slug} does not exist")
+
+rename_slug("zoom", "zoom-collection")
+rename_slug("le-show", "le-show-collection")
+'
+
+echo "Migrating exhibits on $POD..."
+kubectl -n $NAMESPACE exec -it $POD -- python migrate-exhibits.py
