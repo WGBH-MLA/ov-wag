@@ -1,6 +1,6 @@
 #!/bin/bash
 
-APP_NAME="openvault-backend"
+APP_NAME="openvault"
 NAMESPACE="openvault"
 
 echo "Getting backend pod name for $APP_NAME..."
