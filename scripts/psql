@@ -1,0 +1,2 @@
+#!/bin/bash
+psql "postgresql://$DB_USER@$DB_HOST:$DB_PORT/$DB_NAME" -W
