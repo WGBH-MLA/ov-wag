@@ -2,38 +2,74 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://wgbh-mla.github.io/ov-wag/1.1/</loc>
-         <lastmod>2026-12-01</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/</loc>
-         <lastmod>2026-12-01</lastmod>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/aapb-pages/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/collections/</loc>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/docker/</loc>
-         <lastmod>2026-12-01</lastmod>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/exhibits/</loc>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/fix_AAPBRecords/</loc>
-         <lastmod>2026-12-01</lastmod>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/fix_collection_images/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/fix_special-collections/</loc>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/maintenance/</loc>
-         <lastmod>2026-12-01</lastmod>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/migrate-collections/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/migrate-exhibits/</loc>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/migrate/</loc>
-         <lastmod>2026-12-01</lastmod>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/migrate/</loc>
+         <lastmod>2026-12-11</lastmod>
+    </url>
+    <url>
+         <loc>https://wgbh-mla.github.io/ov-wag/1.1/dev/pages/</loc>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://wgbh-mla.github.io/ov-wag/1.1/reference/</loc>
-         <lastmod>2026-12-01</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://wgbh-mla.github.io/ov-wag/1.1/setup/</loc>
-         <lastmod>2026-12-01</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://wgbh-mla.github.io/ov-wag/1.1/setup/docker/</loc>
-         <lastmod>2026-12-01</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
 </urlset>
