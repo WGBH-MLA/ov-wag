@@ -7,7 +7,7 @@ services:
       target: test
     image: ov-tests
     volumes:
-      - ./:/app/
+    - ./:/app/
     environment:
-      - OV_DB_ENGINE=django.db.backends.sqlite3
-      - OV_DB_NAME=testdb
+    - DB_ENGINE=django.db.backends.sqlite3
+    - DB_NAME=testdb

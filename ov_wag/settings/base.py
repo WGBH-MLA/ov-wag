@@ -10,16 +10,17 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 
-# Build paths inside the project like this: os.path.join(BASE_DIR, ...)
-import os
+# Build paths inside the project like this: path.join(BASE_DIR, ...)
+from json import JSONDecodeError, dumps, loads
+from os import path, environ as env
 
 from dotenv import load_dotenv
 
 # take environment variables from .env.
 load_dotenv()
 
-PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE_DIR = os.path.dirname(PROJECT_DIR)
+PROJECT_DIR = path.dirname(path.dirname(path.abspath(__file__)))
+BASE_DIR = path.dirname(PROJECT_DIR)
 
 
 # Quick-start development settings - unsuitable for production
@@ -34,6 +35,9 @@ INSTALLED_APPS = [
     'exhibits',
     'ov_collections',
     'ov_wag',
+    'tags',
+    'aapb_collections',
+    'aapb_exhibits',
     'search',
     'wagtail.contrib.forms',
     'wagtail.contrib.redirects',
@@ -58,6 +62,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_hosts',
     'wagtail_headless_preview',
     'wagtail.contrib.search_promotions',
     'wagtail_footnotes',
@@ -69,6 +74,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'django_hosts.middleware.HostsRequestMiddleware',
+    'ov_wag.middleware.DjangoHostsSiteMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -80,15 +87,19 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'wagtail.contrib.redirects.middleware.RedirectMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    'django_hosts.middleware.HostsResponseMiddleware',
 ]
 
+# django-hosts settings
 ROOT_URLCONF = 'ov_wag.urls'
+ROOT_HOSTCONF = 'ov_wag.hosts'
+DEFAULT_HOST = env.get('DEFAULT_HOST', 'ov')
 
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [
-            os.path.join(PROJECT_DIR, 'templates'),
+            path.join(PROJECT_DIR, 'templates'),
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -108,15 +119,16 @@ WSGI_APPLICATION = 'ov_wag.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/3.2/ref/settings/#databases
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 DATABASES = {
     'default': {
-        'ENGINE': os.environ.get('OV_DB_ENGINE', 'django.db.backends.postgresql'),
-        'HOST': os.environ.get('OV_DB_HOST'),
-        'PORT': os.environ.get('OV_DB_PORT'),
-        'NAME': os.environ.get('OV_DB_NAME'),
-        'USER': os.environ.get('OV_DB_USER'),
-        'PASSWORD': os.environ.get('OV_DB_PASSWORD'),
+        'ENGINE': env.get('DB_ENGINE', 'django.db.backends.postgresql'),
+        'HOST': env.get('DB_HOST'),
+        'PORT': env.get('DB_PORT', '5432'),
+        'NAME': env.get('DB_NAME'),
+        'USER': env.get('DB_USER'),
+        'PASSWORD': env.get('DB_PASSWORD'),
     }
 }
 
@@ -166,7 +178,7 @@ STATICFILES_FINDERS = [
 ]
 
 STATICFILES_DIRS = [
-    os.path.join(PROJECT_DIR, 'static'),
+    path.join(PROJECT_DIR, 'static'),
 ]
 
 # ManifestStaticFilesStorage is recommended in production, to prevent outdated
@@ -174,10 +186,10 @@ STATICFILES_DIRS = [
 # See https://docs.djangoproject.com/en/3.2/ref/contrib/staticfiles/#manifeststaticfilesstorage
 STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
 
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+STATIC_ROOT = path.join(BASE_DIR, 'static')
 STATIC_URL = '/static/'
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
 
 
@@ -190,37 +202,54 @@ WAGTAIL_SITE_NAME = 'Open Vault'
 WAGTAILSEARCH_BACKENDS = {
     'default': {
         'BACKEND': 'wagtail.search.backends.elasticsearch8',
-        'URLS': [os.environ.get('ES_URL', 'https://localhost:9200')],
-        'INDEX_PREFIX': os.environ.get('ES_INDEX_PREFIX', 'ov_'),
+        'URLS': [env.get('ES_URL', 'https://localhost:9200')],
+        'INDEX_PREFIX': env.get('ES_INDEX_PREFIX', 'ov_'),
         'TIMEOUT': 5,
         'OPTIONS': {
-            'verify_certs': os.environ.get('ES_VERIFY_CERTS', 'true') == 'true',
+            'verify_certs': env.get('ES_VERIFY_CERTS', 'true') == 'true',
             'basic_auth': [
-                os.environ.get('ES_USER', 'elastic'),
-                os.environ.get('ES_PASSWORD'),
+                env.get('ES_USER', 'elastic'),
+                env.get('ES_PASSWORD'),
             ],
         },
         'INDEX_SETTINGS': {},
     }
 }
 
-# API settings
+# URL settings
+
+WAGTAIL_BASE_URL = env.get('WAGTAIL_BASE_URL')
+WAGTAILADMIN_BASE_URL = env.get('WAGTAILADMIN_BASE_URL', '')
 
 # Base URL to use when referring to full URLs within the Wagtail admin backend -
 # e.g. in notification emails. Don't include '/admin' or a trailing slash
-WAGTAILAPI_BASE_URL = os.environ.get('OV_API_URL')
+WAGTAILAPI_BASE_URL = env.get('WAGTAILAPI_BASE_URL')
 
-DATA_UPLOAD_MAX_NUMBER_FIELDS = 10**5
 
-WAGTAIL_BASE_URL = os.environ.get('OV_BASE_URL')
-WAGTAILADMIN_BASE_URL = os.environ.get('OV_ADMIN_BASE_URL', '')
-
-WAGTAIL_HEADLESS_PREVIEW = {
-    'CLIENT_URLS': {'default': os.environ.get('OV_PREVIEW_URL')},
-}
+# API settings
 
 # TODO: Set this to a real limit once we create pagination for the frontend endpoints
 WAGTAILAPI_LIMIT_MAX = None
+
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 10**5
+
+# Wagtail Headless Preview settings
+# Set $PREVIEW_CLIENT_URLS to a JSON object mapping Wagtail site IDs to client URLs.
+# See https://github.com/torchbox/wagtail-headless-preview#multi-site-setup for details.
+
+try:
+    client_urls = loads(
+        env.get('PREVIEW_CLIENT_URLS', dumps({'default': WAGTAIL_BASE_URL}))
+    )
+
+    WAGTAIL_HEADLESS_PREVIEW = {
+        'CLIENT_URLS': client_urls,
+    }
+except JSONDecodeError:
+    print(
+        'Warning: PREVIEW_CLIENT_URLS is not valid JSON. Preview URLs will not be set.'
+    )
+
 
 # OIDC Provider settings
 SITE_ID = 1
@@ -240,13 +269,13 @@ SOCIALACCOUNT_PROVIDERS = {
             {
                 'provider_id': 'authentik',
                 'name': 'Authentik',
-                'client_id': os.environ.get('OIDC_CLIENT_ID'),
-                'secret': os.environ.get('OIDC_CLIENT_SECRET'),
+                'client_id': env.get('OIDC_CLIENT_ID'),
+                'secret': env.get('OIDC_CLIENT_SECRET'),
                 'settings': {
                     # Authentik issuer URL: https://<authentik>/application/o/<slug>/
                     # allauth appends /.well-known/openid-configuration, so a
                     # trailing slash would produce a '//' path that Authentik 404s.
-                    'server_url': (os.environ.get('OIDC_SERVER_URL') or '').rstrip('/'),
+                    'server_url': (env.get('OIDC_SERVER_URL') or '').rstrip('/'),
                     'fetch_userinfo': True,
                     # Authentik's default email scope always reports email_verified as
                     # false, so allauth would never link an existing account by email.
@@ -267,13 +296,13 @@ SOCIALACCOUNT_FORMS = {'signup': 'ov_wag.forms.SocialSignupForm'}
 # Authentik groups (the `groups` claim) that grant Wagtail access at sign-in, see
 # ov_wag/auth.py. Access is only ever granted, never revoked, so users managed by
 # hand in Wagtail are unaffected.
-OIDC_EDITOR_GROUP = os.environ.get('OIDC_EDITOR_GROUP', 'ov-editors')
-OIDC_MODERATOR_GROUP = os.environ.get('OIDC_MODERATOR_GROUP', 'ov-moderators')
-OIDC_ADMIN_GROUP = os.environ.get('OIDC_ADMIN_GROUP', 'ov-admins')
+OIDC_EDITOR_GROUP = env.get('OIDC_EDITOR_GROUP', 'ov-editors')
+OIDC_MODERATOR_GROUP = env.get('OIDC_MODERATOR_GROUP', 'ov-moderators')
+OIDC_ADMIN_GROUP = env.get('OIDC_ADMIN_GROUP', 'ov-admins')
 # Wagtail groups given to members of OIDC_EDITOR_GROUP and OIDC_MODERATOR_GROUP.
 # These are Wagtail's built-in groups: Moderators can also publish, Editors cannot.
 OIDC_WAGTAIL_EDITOR_GROUP = 'Editors'
 OIDC_WAGTAIL_MODERATOR_GROUP = 'Moderators'
-GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID')
+GOOGLE_CLIENT_ID = env.get('GOOGLE_CLIENT_ID')
 LOGIN_CALLBACK_URL = WAGTAILADMIN_BASE_URL + '/accounts/oidc/authentik/login/callback/'
 LOGIN_REDIRECT_URL = WAGTAILADMIN_BASE_URL + '/admin/'
