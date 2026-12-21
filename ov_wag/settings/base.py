@@ -39,8 +39,6 @@ INSTALLED_APPS = [
     'aapb_exhibits',
     'aapb_pss',
     'tags',
-    'aapb_collections',
-    'aapb_exhibits',
     'search',
     'wagtail.contrib.forms',
     'wagtail.contrib.redirects',

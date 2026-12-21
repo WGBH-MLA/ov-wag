@@ -21,5 +21,6 @@
   },
   "files.associations": {
     "**/templates/**/*.html": "django-html"
-  }
+  },
+  "python.terminal.useEnvFile": true
 }

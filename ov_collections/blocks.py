@@ -63,29 +63,6 @@ class CustomImageBlock(ImageBlock):
     link = URLBlock(required=True)
 
 
-class ContentImageBlock(ContentBlock):
-    """Generic external link block with image
-
-    Attributes:
-        image: ImageBlock. Required.
-    """
-
-    image = ImageBlock(required=True)
-
-    def get_api_representation(self, value, context=None):
-        results = super().get_api_representation(value, context)
-        results["image"] = value.get("image").get_rendition("width-400").attrs_dict
-        return results
-    def __init__(self, rendition=None, *args, **kwargs):
-        self.rendition = rendition
-        super().__init__(*args, **kwargs)
-
-    def get_api_representation(self, value, context=None):
-        if value:
-            return ImageRenditionField(self.rendition).to_representation(value)
-        return None
-
-
 class AAPBRecordsBlock(StructBlock):
     """AAPB Records block
 
