@@ -1,4 +1,4 @@
-from ov_collections.blocks import AAPBRecordsBlock, VimeoVideoBlock, YouTubeVideoBlock
+from ov_collections.blocks import AAPBRecordsBlock
 from ov_collections.models import BaseCollection
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.api import APIField
@@ -48,38 +48,38 @@ class AAPBCollection(BaseCollection):
 
     video_embed = models.URLField(
         blank=True,
-        help_text="Youtube, Vimeo, or other video embed URL",
+        help_text='Youtube, Vimeo, or other video embed URL',
     )
 
     content = StreamField(
         [
             (
-                "background",
-                RichTextBlock(label="Collection Background", icon="doc-full-inverse"),
+                'background',
+                RichTextBlock(label='Collection Background', icon='doc-full-inverse'),
             ),
-            ("funders", RichTextBlock(icon="group")),
+            ('funders', RichTextBlock(icon='group')),
             (
-                "resources",
-                RichTextBlock(label="Other Resources", icon="doc-full-inverse"),
+                'resources',
+                RichTextBlock(label='Other Resources', icon='doc-full-inverse'),
             ),
             (
-                "terms",
-                RichTextBlock(label="Suggested Searches", icon="doc-full-inverse"),
+                'terms',
+                RichTextBlock(label='Suggested Searches', icon='doc-full-inverse'),
             ),
-            ("timeline", RichTextBlock(icon="clock")),
+            ('timeline', RichTextBlock(icon='clock')),
         ]
     )
 
     other_embeds = models.TextField(
         blank=True,
-        help_text="Paste iframe code for embeds you want to appear within collection Summary (maps, video, etc.)",
+        help_text='Paste iframe code for embeds you want to appear within collection Summary (maps, video, etc.)',  # noqa: E501
     )
 
     featured_items = StreamField(
         [
-            ("records", AAPBRecordsBlock(icon="doc-full-inverse")),
+            ('records', AAPBRecordsBlock(icon='doc-full-inverse')),
         ],
-        help_text="Featured items in the collection",
+        help_text='Featured items in the collection',
         blank=True,
     )
 
@@ -87,7 +87,7 @@ class AAPBCollection(BaseCollection):
         max_length=8,
         choices=SortChoices.choices,
         default=SortChoices.TITLE,
-        help_text="Choose how to sort the collection items.",
+        help_text='Choose how to sort the collection items.',
         blank=True,
         null=True,
     )
@@ -96,7 +96,7 @@ class AAPBCollection(BaseCollection):
         max_length=4,
         choices=SortOrder.choices,
         default=SortOrder.ASCENDING,
-        help_text="Choose the order of the sorted items.",
+        help_text='Choose the order of the sorted items.',
         blank=True,
         null=True,
     )
@@ -107,51 +107,51 @@ class AAPBCollection(BaseCollection):
 
     content_panels: ClassVar[list[FieldPanel]] = [
         *BaseCollection.content_panels,
-        FieldPanel("video_embed"),
+        FieldPanel('video_embed'),
         FieldPanel(
-            "content",
-            help_text="Background, funders, resources, suggested searches, and timeline",
+            'content',
+            help_text='Background, funders, resources, suggested searches, and timeline',  # noqa: E501
         ),
-        FieldPanel("other_embeds"),
+        FieldPanel('other_embeds'),
         MultiFieldPanel(
-            [FieldPanel("featured_items")],
+            [FieldPanel('featured_items')],
         ),
         MultiFieldPanel(
             [
-                FieldPanel("sort_by"),
-                FieldPanel("sort_order"),
+                FieldPanel('sort_by'),
+                FieldPanel('sort_order'),
             ],
-            heading="Sorting Options",
-            help_text="Choose how to sort the collection items.",
+            heading='Sorting Options',
+            help_text='Choose how to sort the collection items.',
         ),
     ]
 
     promote_panels: ClassVar[list[FieldPanel]] = BaseCollection.promote_panels
     # Search and indexing
     search_fields: ClassVar[
-            list[index.SearchField | index.FilterField | index.AutocompleteField]
-        ] = [
-            *BaseCollection.search_fields,
-            index.SearchField('content'),
-            index.RelatedFields('tags', [index.SearchField('name', partial_match=True)]),
-        ]
+        list[index.SearchField | index.FilterField | index.AutocompleteField]
+    ] = [
+        *BaseCollection.search_fields,
+        index.SearchField('content'),
+        index.RelatedFields('tags', [index.SearchField('name', partial_match=True)]),
+    ]
     # API Fields
 
     api_fields: ClassVar[list[APIField]] = [
         *BaseCollection.api_fields,
-        APIField("video_embed"),
-        APIField("content"),
-        APIField("other_embed"),
-        APIField("featured_items"),
-        APIField("sort_by"),
-        APIField("sort_order"),
+        APIField('video_embed'),
+        APIField('content'),
+        APIField('other_embed'),
+        APIField('featured_items'),
+        APIField('sort_by'),
+        APIField('sort_order'),
         APIField('tags'),
         APIField(
-            "cover_medium",
-            serializer=ImageRenditionField("fill-800x800", source="cover_image"),
+            'cover_medium',
+            serializer=ImageRenditionField('fill-800x800', source='cover_image'),
         ),
         APIField(
-            "cover_small",
-            serializer=ImageRenditionField("fill-400x400", source="cover_image"),
+            'cover_small',
+            serializer=ImageRenditionField('fill-400x400', source='cover_image'),
         ),
     ]

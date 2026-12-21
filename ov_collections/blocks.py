@@ -12,7 +12,6 @@ from wagtail.blocks import (
     URLBlock,
     ChoiceBlock,
 )
-from wagtail.images.api.fields import ImageRenditionField
 from wagtail.images.blocks import ImageBlock
 
 
@@ -21,9 +20,9 @@ class DurationBlock(FieldBlock):
         self, required=True, help_text=None, format=None, validators=(), **kwargs
     ):
         self.field_options = {
-            "required": required,
-            "help_text": help_text,
-            "validators": validators,
+            'required': required,
+            'help_text': help_text,
+            'validators': validators,
         }
         self.format = format
         super().__init__(**kwargs)
@@ -43,7 +42,7 @@ class DurationBlock(FieldBlock):
         return parse_duration(value)
 
     class Meta:
-        icon = "time"
+        icon = 'time'
 
 
 class CustomImageBlock(ImageBlock):
@@ -57,8 +56,8 @@ class CustomImageBlock(ImageBlock):
     title = RichTextBlock(
         required=True,
         max_length=1024,
-        help_text="The title of this content",
-        features=["italic"],
+        help_text='The title of this content',
+        features=['italic'],
     )
     link = URLBlock(required=True)
 
@@ -92,8 +91,8 @@ class AAPBRecordsBlock(StructBlock):
     description = RichTextBlock(
         required=False,
         max_length=1024,
-        features=["italic", "bold"],
-        help_text="For use in Primary Source Sets Only",
+        features=['italic', 'bold'],
+        help_text='For use in Primary Source Sets Only',
     )
 
     thumbnail = CustomImageBlock(
@@ -124,23 +123,23 @@ class AAPBRecordsBlock(StructBlock):
 
     start_time = DurationBlock(
         required=False,
-        help_text="Start time for the media",
+        help_text='Start time for the media',
     )
 
     end_time = DurationBlock(
         required=False,
-        help_text="End time for the media",
+        help_text='End time for the media',
     )
 
     access_level = ChoiceBlock(
         required=True,
-        help_text="Access level for AAPB search links in this block",
+        help_text='Access level for AAPB search links in this block',
         choices=[
-            ("all", "All"),
-            ("digitized", "Digitized"),
-            ("online", "Online"),
+            ('all', 'All'),
+            ('digitized', 'Digitized'),
+            ('online', 'Online'),
         ],
-        default="online",
+        default='online',
     )
 
     def clean(self, value):
@@ -148,26 +147,26 @@ class AAPBRecordsBlock(StructBlock):
 
         # Ensure that start_time is before end_time
         if (
-            data.get("start_time")
-            and data.get("end_time")
-            and data["start_time"] > data["end_time"]
+            data.get('start_time')
+            and data.get('end_time')
+            and data['start_time'] > data['end_time']
         ):
-            raise ValidationError("Start time must be before end time")
+            raise ValidationError('Start time must be before end time')
         return data
 
     def get_api_representation(self, value, context=None):
         results = super().get_api_representation(value, context)
-        results["guids"] = value.get("guids").split()
+        results['guids'] = value.get('guids').split()
         return results
 
 
 AAPB_BLOCK_TYPES = [
-    "interviews",
-    "archival_footage",
-    "photographs",
-    "original_footage",
-    "programs",
-    "related_content",
+    'interviews',
+    'archival_footage',
+    'photographs',
+    'original_footage',
+    'programs',
+    'related_content',
 ]
 
 
