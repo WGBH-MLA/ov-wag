@@ -3,13 +3,13 @@ version: '3.8'
 services:
   wagtail:
     ports:
-      - 8000:8000
+    - 8000:8000
     depends_on:
-      - db
+    - db
     environment:
-      OV_DB_HOST: db
+      DB_HOST: db
     env_file:
-      - .env
+    - .env
   db:
     env_file:
-      - .env
+    - .env

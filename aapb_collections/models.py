@@ -1,23 +1,35 @@
-from ov_collections.blocks import AAPBRecordsBlock
+from ov_collections.blocks import AAPBRecordsBlock, VimeoVideoBlock, YouTubeVideoBlock
 from ov_collections.models import BaseCollection
-from wagtail.fields import StreamField
-from wagtail.images.api.fields import ImageRenditionField
-from django.db import models
-from wagtail.blocks import RichTextBlock
-from typing import ClassVar
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.api import APIField
+from wagtail.blocks import RichTextBlock
+from wagtail.fields import StreamField
+from wagtail.images.api.fields import ImageRenditionField
+from wagtail.search import index
+from django.db import models
+from typing import ClassVar
+from modelcluster.contrib.taggit import ClusterTaggableManager
+from modelcluster.fields import ParentalKey
+from taggit.models import TaggedItemBase
 
 
 class SortChoices(models.TextChoices):
-    TITLE = "title", "Title"
-    DATE = "date", "Date"
-    RANDOM = "random", "Random"
+    TITLE = 'title', 'Title'
+    DATE = 'date', 'Date'
+    RANDOM = 'random', 'Random'
 
 
 class SortOrder(models.TextChoices):
-    ASCENDING = "asc", "Ascending"
-    DESCENDING = "desc", "Descending"
+    ASCENDING = 'asc', 'Ascending'
+    DESCENDING = 'desc', 'Descending'
+
+
+class AAPBCollectionTag(TaggedItemBase):
+    content_object = ParentalKey(
+        'aapb_collections.AAPBCollection',
+        on_delete=models.CASCADE,
+        related_name='tagged_items',
+    )
 
 
 class AAPBCollection(BaseCollection):
@@ -26,10 +38,10 @@ class AAPBCollection(BaseCollection):
     """
 
     class Meta:
-        verbose_name = "AAPB Collection"
-        verbose_name_plural = "AAPB Collections"
+        verbose_name = 'AAPB Collection'
+        verbose_name_plural = 'AAPB Collections'
 
-    parent_page_types: ClassVar[list[str]] = ["home.AAPBHomePage"]
+    parent_page_types: ClassVar[list[str]] = ['home.AAPBHomePage']
     subpage_types: ClassVar[list[str]] = []
 
     # Fields
@@ -89,6 +101,8 @@ class AAPBCollection(BaseCollection):
         null=True,
     )
 
+    tags = ClusterTaggableManager(through=AAPBCollectionTag, blank=True)
+
     # Panels
 
     content_panels: ClassVar[list[FieldPanel]] = [
@@ -113,7 +127,14 @@ class AAPBCollection(BaseCollection):
     ]
 
     promote_panels: ClassVar[list[FieldPanel]] = BaseCollection.promote_panels
-
+    # Search and indexing
+    search_fields: ClassVar[
+            list[index.SearchField | index.FilterField | index.AutocompleteField]
+        ] = [
+            *BaseCollection.search_fields,
+            index.SearchField('content'),
+            index.RelatedFields('tags', [index.SearchField('name', partial_match=True)]),
+        ]
     # API Fields
 
     api_fields: ClassVar[list[APIField]] = [
@@ -124,6 +145,7 @@ class AAPBCollection(BaseCollection):
         APIField("featured_items"),
         APIField("sort_by"),
         APIField("sort_order"),
+        APIField('tags'),
         APIField(
             "cover_medium",
             serializer=ImageRenditionField("fill-800x800", source="cover_image"),

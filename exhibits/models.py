@@ -2,6 +2,7 @@ from typing import ClassVar
 
 from django.core.files.storage import default_storage
 from django.db import models
+from modelcluster.contrib.taggit import ClusterTaggableManager
 from modelcluster.fields import ParentalKey
 from pydantic import BaseModel
 from rest_framework import serializers
@@ -14,9 +15,10 @@ from wagtail.models import Orderable, Page
 from wagtail.search import index
 from wagtail_footnotes.blocks import RichTextBlockWithFootnotes
 from wagtail_headless_preview.models import HeadlessMixin
+from taggit.models import TaggedItemBase
 
 from authors.serializers import AuthorSerializer
-from ov_collections.blocks import AAPBRecordsBlock
+from ov_collections.blocks import AAPBRecordsBlock, VimeoVideoBlock, YouTubeVideoBlock
 from ov_wag.serializers import FootnotesSerializer
 
 
@@ -220,11 +222,11 @@ class BaseExhibitPage(HeadlessMixin, Page):
         APIField('title'),
         APIField(
             'cover_image',
-            serializer=ImageRenditionField('fill-1920x1080'),
+            serializer=ImageRenditionField('max-1920x1080'),
         ),
         APIField(
             'cover_thumb',
-            serializer=ImageRenditionField('fill-480x270', source='cover_image'),
+            serializer=ImageRenditionField('fill-400x400', source='cover_image'),
         ),
         APIField(
             'hero_image',
@@ -239,7 +241,16 @@ class BaseExhibitPage(HeadlessMixin, Page):
         OtherExhibitsField(
             'other_exhibits', serializer=OtherExhibitsSerializer(many=True)
         ),
+        APIField('special_collections'),
     ]
+
+
+class OpenVaultExhibitTag(TaggedItemBase):
+    content_object = ParentalKey(
+        'exhibits.OpenVaultExhibit',
+        on_delete=models.CASCADE,
+        related_name='tagged_items',
+    )
 
 
 class OpenVaultExhibit(BaseExhibitPage):
@@ -287,8 +298,12 @@ class OpenVaultExhibit(BaseExhibitPage):
                 ),
             ),
             ('html', RawHTMLBlock(label='HTML')),
+            ('vimeo', VimeoVideoBlock(label='Vimeo')),
+            ('youtube', YouTubeVideoBlock(label='YouTube')),
         ],
     )
+
+    tags = ClusterTaggableManager(through=OpenVaultExhibitTag, blank=True)
 
     # Panels
 
@@ -305,15 +320,22 @@ class OpenVaultExhibit(BaseExhibitPage):
         ),
     ]
 
+    promote_panels: ClassVar[list[FieldPanel]] = [
+        FieldPanel('tags', heading='Tags'),
+        *BaseExhibitPage.promote_panels,
+    ]
+
     # Search
 
     search_fields: ClassVar[list[index.SearchField]] = [
         *BaseExhibitPage.search_fields,
         index.AutocompleteField('body'),
+        index.RelatedFields('tags', [index.SearchField('name', partial_match=True)]),
     ]
 
     # API
     api_fields: ClassVar[list[APIField]] = [
         *BaseExhibitPage.api_fields,
         APIField('body'),
+        APIField('tags'),
     ]

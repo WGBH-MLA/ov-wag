@@ -12,6 +12,7 @@ from wagtail.blocks import (
     URLBlock,
     ChoiceBlock,
 )
+from wagtail.images.api.fields import ImageRenditionField
 from wagtail.images.blocks import ImageBlock
 
 
@@ -45,12 +46,12 @@ class DurationBlock(FieldBlock):
         icon = "time"
 
 
-class ContentBlock(StructBlock):
-    """Generic External link block
+class CustomImageBlock(ImageBlock):
+    """Custom ImageBlock that allows specifying a rendition for the API representation.
 
-    Attributes:
-        title: RichTextBlock with italics only
-        link: URLBlock
+    Note: this is not used directly in Wagtail, but is used by the AAPBRecordsBlock to
+    specify a rendition for the thumbnail field.
+
     """
 
     title = RichTextBlock(
@@ -75,6 +76,14 @@ class ContentImageBlock(ContentBlock):
         results = super().get_api_representation(value, context)
         results["image"] = value.get("image").get_rendition("width-400").attrs_dict
         return results
+    def __init__(self, rendition=None, *args, **kwargs):
+        self.rendition = rendition
+        super().__init__(*args, **kwargs)
+
+    def get_api_representation(self, value, context=None):
+        if value:
+            return ImageRenditionField(self.rendition).to_representation(value)
+        return None
 
 
 class AAPBRecordsBlock(StructBlock):
@@ -93,13 +102,14 @@ class AAPBRecordsBlock(StructBlock):
     """
 
     class Meta:
-        icon = "doc-full"
-        form_template = "ov_collections/block_forms/aapb_records_block.html"
+        icon = 'doc-full'
+        form_template = 'ov_collections/block_forms/aapb_records_block.html'
 
     title = RichTextBlock(
         required=False,
         max_length=1024,
-        features=["italic"],
+        help_text='The title of this group',
+        features=['italic'],
     )
 
     description = RichTextBlock(
@@ -109,24 +119,30 @@ class AAPBRecordsBlock(StructBlock):
         help_text="For use in Primary Source Sets Only",
     )
 
-    guids = TextBlock(
-        required=True,
-        help_text="AAPB record ID, separated by whitespace if providing multiple IDs",
-        form_classname="w-field--scrollable-textarea",
+    thumbnail = CustomImageBlock(
+        required=False,
+        help_text='Optional thumbnail for the group. If not provided, the first record will be used as the thumbnail.',  # noqa: E501
+        rendition='width-400',
     )
 
-    special_collections = TextBlock(required=False, help_text="Special collections IDs")
+    guids = TextBlock(
+        required=True,
+        help_text='AAPB record IDs, separated by whitespace',
+        form_classname='w-field--scrollable-textarea',
+    )
+
+    special_collections = TextBlock(required=False, help_text='Special collections IDs')
 
     show_title = BooleanBlock(
-        required=False, help_text="Show asset title(s) for this block", default=True
+        required=False, help_text='Show asset title(s) for this block', default=True
     )
 
     show_thumbnail = BooleanBlock(
-        required=False, help_text="Show asset thumbnail(s) for this block", default=True
+        required=False, help_text='Show asset thumbnail(s) for this block', default=True
     )
 
     show_sidebar = BooleanBlock(
-        required=False, help_text="Include title in sidebar", default=True
+        required=False, help_text='Include title in sidebar', default=True
     )
 
     start_time = DurationBlock(
@@ -176,3 +192,49 @@ AAPB_BLOCK_TYPES = [
     "programs",
     "related_content",
 ]
+
+
+class ExternalVideoBlock(StructBlock):
+    """External Video block
+
+    A block for embedding an external video, such as YouTube or Vimeo.
+
+    Attributes:
+        url: required. The URL of the external video
+        title: Optional title of the video
+    """
+
+    class Meta:
+        icon = 'media'
+
+    url = URLBlock(
+        required=True,
+        help_text='The URL of the video',
+    )
+
+    title = RichTextBlock(
+        required=False,
+        max_length=1024,
+        help_text='The title of this video',
+        features=['italic'],
+    )
+
+
+class VimeoVideoBlock(ExternalVideoBlock):
+    """Vimeo Video block
+
+    A block for embedding a Vimeo video.
+    """
+
+    class Meta:
+        icon = 'vimeo'
+
+
+class YouTubeVideoBlock(ExternalVideoBlock):
+    """YouTube Video block
+
+    A block for embedding a YouTube video.eo
+    """
+
+    class Meta:
+        icon = 'youtube'

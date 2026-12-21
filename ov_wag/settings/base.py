@@ -38,6 +38,9 @@ INSTALLED_APPS = [
     'aapb_collections',
     'aapb_exhibits',
     'aapb_pss',
+    'tags',
+    'aapb_collections',
+    'aapb_exhibits',
     'search',
     'wagtail.contrib.forms',
     'wagtail.contrib.redirects',
@@ -70,7 +73,7 @@ INSTALLED_APPS = [
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
-    'allauth.socialaccount.providers.auth0',
+    'allauth.socialaccount.providers.openid_connect',
 ]
 
 MIDDLEWARE = [
@@ -123,12 +126,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 DATABASES = {
     'default': {
-        'ENGINE': env.get('OV_DB_ENGINE', 'django.db.backends.postgresql'),
-        'HOST': env.get('OV_DB_HOST'),
-        'PORT': env.get('OV_DB_PORT'),
-        'NAME': env.get('OV_DB_NAME'),
-        'USER': env.get('OV_DB_USER'),
-        'PASSWORD': env.get('OV_DB_PASSWORD'),
+        'ENGINE': env.get('DB_ENGINE', 'django.db.backends.postgresql'),
+        'HOST': env.get('DB_HOST'),
+        'PORT': env.get('DB_PORT', '5432'),
+        'NAME': env.get('DB_NAME'),
+        'USER': env.get('DB_USER'),
+        'PASSWORD': env.get('DB_PASSWORD'),
     }
 }
 
@@ -203,7 +206,7 @@ WAGTAILSEARCH_BACKENDS = {
     'default': {
         'BACKEND': 'wagtail.search.backends.elasticsearch8',
         'URLS': [env.get('ES_URL', 'https://localhost:9200')],
-        'INDEX': env.get('ES_INDEX', 'wagtail'),
+        'INDEX_PREFIX': env.get('ES_INDEX_PREFIX', 'ov_'),
         'TIMEOUT': 5,
         'OPTIONS': {
             'verify_certs': env.get('ES_VERIFY_CERTS', 'true') == 'true',
@@ -218,12 +221,12 @@ WAGTAILSEARCH_BACKENDS = {
 
 # URL settings
 
-WAGTAIL_BASE_URL = env.get('OV_BASE_URL')
-WAGTAILADMIN_BASE_URL = env.get('OV_ADMIN_BASE_URL', '')
+WAGTAIL_BASE_URL = env.get('WAGTAIL_BASE_URL')
+WAGTAILADMIN_BASE_URL = env.get('WAGTAILADMIN_BASE_URL', '')
 
 # Base URL to use when referring to full URLs within the Wagtail admin backend -
 # e.g. in notification emails. Don't include '/admin' or a trailing slash
-WAGTAILAPI_BASE_URL = env.get('OV_API_URL')
+WAGTAILAPI_BASE_URL = env.get('WAGTAILAPI_BASE_URL')
 
 
 # API settings
@@ -259,16 +262,50 @@ AUTHENTICATION_BACKENDS = [
     # `allauth` specific authentication methods, such as login by email
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
+# Authentik is the OpenID Connect provider. The provider_id is part of the login and
+# callback URLs, and must match the redirect URI in the Authentik blueprint:
+# /accounts/oidc/authentik/login/callback/
 SOCIALACCOUNT_PROVIDERS = {
-    'auth0': {
-        'AUTH0_URL': env.get('AUTH0_URL'),
+    'openid_connect': {
         'OAUTH_PKCE_ENABLED': True,
-        'APP': {
-            'client_id': env.get('AUTH0_CLIENT_ID'),
-            'secret': env.get('AUTH0_CLIENT_SECRET'),
-        },
+        'APPS': [
+            {
+                'provider_id': 'authentik',
+                'name': 'Authentik',
+                'client_id': env.get('OIDC_CLIENT_ID'),
+                'secret': env.get('OIDC_CLIENT_SECRET'),
+                'settings': {
+                    # Authentik issuer URL: https://<authentik>/application/o/<slug>/
+                    # allauth appends /.well-known/openid-configuration, so a
+                    # trailing slash would produce a '//' path that Authentik 404s.
+                    'server_url': (env.get('OIDC_SERVER_URL') or '').rstrip('/'),
+                    'fetch_userinfo': True,
+                    # Authentik's default email scope always reports email_verified as
+                    # false, so allauth would never link an existing account by email.
+                    # Trust the address instead: only members of the Authentik editor
+                    # and admin groups can sign in, and admins control those.
+                    'verified_email': True,
+                    # Log in as the existing user with the same email, so accounts
+                    # created through Auth0 carry over.
+                    'email_authentication': True,
+                },
+            }
+        ],
     }
 }
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+SOCIALACCOUNT_ADAPTER = 'ov_wag.auth.SocialAccountAdapter'
+SOCIALACCOUNT_FORMS = {'signup': 'ov_wag.forms.SocialSignupForm'}
+# Authentik groups (the `groups` claim) that grant Wagtail access at sign-in, see
+# ov_wag/auth.py. Access is only ever granted, never revoked, so users managed by
+# hand in Wagtail are unaffected.
+OIDC_EDITOR_GROUP = env.get('OIDC_EDITOR_GROUP', 'ov-editors')
+OIDC_MODERATOR_GROUP = env.get('OIDC_MODERATOR_GROUP', 'ov-moderators')
+OIDC_ADMIN_GROUP = env.get('OIDC_ADMIN_GROUP', 'ov-admins')
+# Wagtail groups given to members of OIDC_EDITOR_GROUP and OIDC_MODERATOR_GROUP.
+# These are Wagtail's built-in groups: Moderators can also publish, Editors cannot.
+OIDC_WAGTAIL_EDITOR_GROUP = 'Editors'
+OIDC_WAGTAIL_MODERATOR_GROUP = 'Moderators'
 GOOGLE_CLIENT_ID = env.get('GOOGLE_CLIENT_ID')
-LOGIN_CALLBACK_URL = WAGTAILADMIN_BASE_URL + '/auth0/login/callback/'
+LOGIN_CALLBACK_URL = WAGTAILADMIN_BASE_URL + '/accounts/oidc/authentik/login/callback/'
 LOGIN_REDIRECT_URL = WAGTAILADMIN_BASE_URL + '/admin/'

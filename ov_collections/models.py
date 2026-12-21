@@ -11,7 +11,18 @@ from wagtail.models import Page
 from wagtail.search import index
 from wagtail_headless_preview.models import HeadlessMixin
 
-from .blocks import AAPBRecordsBlock
+from .blocks import AAPBRecordsBlock, YouTubeVideoBlock, VimeoVideoBlock
+from modelcluster.fields import ParentalKey
+from modelcluster.contrib.taggit import ClusterTaggableManager
+from taggit.models import TaggedItemBase
+
+
+class OVCollectionTag(TaggedItemBase):
+    content_object = ParentalKey(
+        'ov_collections.OpenVaultCollection',
+        on_delete=models.CASCADE,
+        related_name='tagged_items',
+    )
 
 
 class BaseCollection(HeadlessMixin, Page):
@@ -64,13 +75,15 @@ class BaseCollection(HeadlessMixin, Page):
         if self.hero_image:
 
             default_storage.querystring_expire = 604800
-            url = self.hero_image.get_rendition('fill-480x270').url
+            url = self.hero_image.get_rendition('fill-400x400').url
             default_storage.querystring_expire = 3600
             return url
         return ''
 
     # Search and indexing
-    search_fields: ClassVar[list[index.SearchField]] = [
+    search_fields: ClassVar[
+        list[index.SearchField | index.FilterField | index.AutocompleteField]
+    ] = [
         *Page.search_fields,
         index.AutocompleteField('introduction'),
         index.FilterField('featured'),
@@ -79,7 +92,7 @@ class BaseCollection(HeadlessMixin, Page):
     ]
 
     # Panels
-    content_panels: ClassVar[list[FieldPanel]] = [
+    content_panels: ClassVar[list[FieldPanel | MultiFieldPanel]] = [
         *Page.content_panels,
         MultiFieldPanel(
             [
@@ -110,7 +123,11 @@ class BaseCollection(HeadlessMixin, Page):
         APIField('introduction'),
         APIField(
             'cover_image',
-            serializer=ImageRenditionField('fill-1920x1080'),
+            serializer=ImageRenditionField('max-1920x1080'),
+        ),
+        APIField(
+            'cover_thumb',
+            serializer=ImageRenditionField('fill-400x400', source='cover_image'),
         ),
         APIField(
             'hero_image',
@@ -120,6 +137,7 @@ class BaseCollection(HeadlessMixin, Page):
             'hero_thumb',
             serializer=ImageRenditionField('fill-480x270', source='hero_image'),
         ),
+        APIField('special_collections'),
     ]
 
 
@@ -159,17 +177,34 @@ class OpenVaultCollection(BaseCollection):
             ),
             ('text', RichTextBlock()),
             ('html', RawHTMLBlock(label='HTML')),
+            ('vimeo', VimeoVideoBlock(label='Vimeo')),
+            ('youtube', YouTubeVideoBlock(label='YouTube')),
         ],
     )
+
+    tags = ClusterTaggableManager(through=OVCollectionTag, blank=True)
 
     content_panels: ClassVar[list[FieldPanel]] = [
         *BaseCollection.content_panels,
         FieldPanel('content'),
     ]
 
-    promote_panels: ClassVar[list[FieldPanel]] = BaseCollection.promote_panels
+    promote_panels: ClassVar[list[FieldPanel]] = [
+        FieldPanel('tags', heading='Tags'),
+        *BaseCollection.promote_panels,
+    ]
+
+    # Search and indexing
+    search_fields: ClassVar[
+        list[index.SearchField | index.FilterField | index.AutocompleteField]
+    ] = [
+        *BaseCollection.search_fields,
+        index.SearchField('content'),
+        index.RelatedFields('tags', [index.SearchField('name', partial_match=True)]),
+    ]
 
     api_fields: ClassVar[list[APIField]] = [
         *BaseCollection.api_fields,
         APIField('content'),
+        APIField('tags'),
     ]
