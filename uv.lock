@@ -1850,6 +1850,7 @@ test = [
 [package.dev-dependencies]
 dev = [
     { name = "black" },
+    { name = "ipykernel" },
     { name = "pre-commit" },
     { name = "ruff" },
 ]
@@ -1894,6 +1895,7 @@ provides-extras = ["cli", "production", "test"]
 [package.metadata.requires-dev]
 dev = [
     { name = "black", specifier = ">=26.1.0,<26.11" },
+    { name = "ipykernel", specifier = ">=7.4.0" },
     { name = "pre-commit", specifier = ">=4.5.1,<4.7" },
     { name = "ruff", specifier = ">=0.15.1,<0.18.0" },
 ]
