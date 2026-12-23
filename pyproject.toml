@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["black>=26.1.0,<26.11", "ruff>=0.15.1,<0.18.0", "pre-commit>=4.5.1,<4.7"]
+dev = ["black>=26.1.0,<26.13", "ruff>=0.15.1,<0.18.0", "pre-commit>=4.5.1,<4.7"]
 
 [project.optional-dependencies]
 cli = ["typer>=0.24.0,<0.30", "loguru>=0.7.3,<0.9.0", "trogon~=0.6.0"]
