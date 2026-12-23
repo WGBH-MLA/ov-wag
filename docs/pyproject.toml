@@ -1,0 +1,10 @@
+[project]
+name = 'ov-wag-docs'
+description = 'Open Vault: Wagtail documentation'
+authors = [{ name = 'WGBH-MLA', email = 'ryan_harbert@wgbh.org' }]
+version = '1.0.0'
+readme = 'README.md'
+license = { text = 'MIT' }
+requires-python = ">=3.12"
+
+dependencies = ["zensical>=0.1.6"]
