@@ -13,8 +13,7 @@ There are several scripts that can be run directly from the command line. They c
 
 ### Common scripts
 - `./scripts/dev` - Starts a local development server on port 8000
-- `./scripts/docs` - Builds and serves the documentation locally
-- `./scripts/docs-version` - Updates the documentation version number to match the app version
+- `./scripts/docs` - Serves the documentation locally
 - `./scripts/makemigrations` - Creates new migrations based on the changes made to the models
 - `./scripts/migrate` - Applies the migrations to the database. See the [migrations guide](./migrate.md) for more information.
 
