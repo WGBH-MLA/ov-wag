@@ -1,4 +1,3 @@
-from operator import index
 from typing import ClassVar
 from django.db import models
 from wagtail_headless_preview.models import HeadlessMixin
