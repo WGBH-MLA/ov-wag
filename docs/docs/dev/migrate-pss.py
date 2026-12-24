@@ -116,8 +116,7 @@ def unique_slug(slug: str) -> str:
 def create_pss_page(pss: PrimarySourceSet) -> AAPBPrimarySourceSet:
     title = clean_title(pss.title)
     fields = {}
-    # The model doesn't define cover_image yet; set it once it does
-    if pss.cover and hasattr(AAPBPrimarySourceSet, 'cover_image'):
+    if pss.cover:
         fields['cover_image'] = download_image(pss.cover, title=title, alt=title)
 
     page = AAPBPrimarySourceSet(
