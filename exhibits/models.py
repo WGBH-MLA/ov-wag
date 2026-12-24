@@ -218,6 +218,8 @@ class BaseExhibitPage(HeadlessMixin, Page):
         *Page.promote_panels,
     ]
 
+    # API
+
     api_fields: ClassVar[list[APIField]] = [
         APIField('title'),
         APIField(
