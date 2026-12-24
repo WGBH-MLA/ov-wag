@@ -58,12 +58,6 @@ updates:
       patterns:
       - django
       - django-*
-    docs:
-      patterns:
-      - mkdocs
-      - mkdocs-*
-      - mkdocstrings
-      - mike
     test:
       dependency-type: development
       update-types:
@@ -79,3 +73,18 @@ updates:
       patterns:
       - wagtail
       - wagtail-*
+
+# uv (docs)
+- package-ecosystem: uv
+  directory: /docs
+  schedule:
+    interval: weekly
+    day: wednesday
+    time: '06:00'
+    timezone: US/Eastern
+  commit-message:
+    prefix: ⬆
+  labels:
+  - maintenance 🔧
+  cooldown:
+    default-days: 3

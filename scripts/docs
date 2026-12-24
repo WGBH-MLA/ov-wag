@@ -2,4 +2,4 @@
 
 # This script runs the documentation server.
 
-mkdocs serve
+cd "$(dirname "$0")/../docs" && uv run zensical serve
