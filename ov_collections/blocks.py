@@ -16,6 +16,11 @@ from wagtail.images.blocks import ImageBlock
 
 
 class DurationBlock(FieldBlock):
+    """Custom block for time / duration fields.
+
+    Handles conversion between string representations of durations and timedelta objects.
+    """
+
     def __init__(
         self, required=True, help_text=None, format=None, validators=(), **kwargs
     ):
@@ -43,23 +48,6 @@ class DurationBlock(FieldBlock):
 
     class Meta:
         icon = 'time'
-
-
-class CustomImageBlock(ImageBlock):
-    """Custom ImageBlock that allows specifying a rendition for the API representation.
-
-    Note: this is not used directly in Wagtail, but is used by the AAPBRecordsBlock to
-    specify a rendition for the thumbnail field.
-
-    """
-
-    title = RichTextBlock(
-        required=True,
-        max_length=1024,
-        help_text='The title of this content',
-        features=['italic'],
-    )
-    link = URLBlock(required=True)
 
 
 class AAPBRecordsBlock(StructBlock):
@@ -95,7 +83,7 @@ class AAPBRecordsBlock(StructBlock):
         help_text='For use in Primary Source Sets Only',
     )
 
-    thumbnail = CustomImageBlock(
+    thumbnail = ImageBlock(
         required=False,
         help_text='Optional thumbnail for the group. If not provided, the first record will be used as the thumbnail.',  # noqa: E501
         rendition='width-400',

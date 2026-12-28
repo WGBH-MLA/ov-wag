@@ -1,7 +1,7 @@
 import django
 from os import environ as env
 
-env['DJANGO_SETTINGS_MODULE'] = 'ov_wag.settings.dev'
+env['DJANGO_SETTINGS_MODULE'] = 'ov_wag.settings.production'
 
 django.setup()
 from wagtail.models import Page
