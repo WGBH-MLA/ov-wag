@@ -46,8 +46,6 @@ class AAPBPrimarySourceSet(HeadlessMixin, Page):
 
     featured = models.BooleanField(default=False)
 
-    created_by = models.CharField(blank=True)
-
     subjects = RichTextField(blank=True)
 
     pdf_document = models.ForeignKey(
@@ -79,7 +77,9 @@ class AAPBPrimarySourceSet(HeadlessMixin, Page):
     search_fields: ClassVar[list[index.SearchField]] = [
         *Page.search_fields,
         index.FilterField('featured'),
-        index.SearchField('created_by'),
+        index.RelatedFields(
+            'authors', [index.RelatedFields('author', [index.SearchField('name')])]
+        ),
         index.SearchField('subjects'),
     ]
 
@@ -90,7 +90,7 @@ class AAPBPrimarySourceSet(HeadlessMixin, Page):
         MultiFieldPanel(
             [
                 FieldPanel('cover_image', heading='Cover Image'),
-                FieldPanel('created_by', heading='Created by'),
+                InlinePanel('authors', heading='Author(s)'),
                 FieldPanel('subjects', heading='Subjects'),
                 FieldPanel('pdf_document', heading='Teaching Tips PDF'),
                 FieldPanel('introduction', heading='Introduction & Context'),
@@ -143,7 +143,7 @@ class AAPBPrimarySourceSet(HeadlessMixin, Page):
             'cover_thumb',
             serializer=ImageRenditionField('fill-400x400', source='cover_image'),
         ),
-        APIField('created_by'),
+        APIField('authors'),
         APIField('introduction'),
         APIField('teaching_tips'),
         APIField('pdf_link', serializer=DocumentUrlField(source='pdf_document')),

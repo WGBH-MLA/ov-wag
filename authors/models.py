@@ -61,6 +61,14 @@ class AAPBAuthorsOrderable(BaseAuthorsOrderable):
     page = ParentalKey('aapb_exhibits.AAPBExhibit', related_name='authors')
 
 
+class AAPBPssAuthorsOrderable(BaseAuthorsOrderable):
+
+    class Meta:
+        unique_together = ('page', 'author')
+
+    page = ParentalKey('aapb_pss.AAPBPrimarySourceSet', related_name='authors')
+
+
 class Author(models.Model):
     """Author of a page"""
 

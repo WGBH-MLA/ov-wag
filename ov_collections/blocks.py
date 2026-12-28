@@ -18,7 +18,7 @@ from wagtail.images.blocks import ImageBlock
 class DurationBlock(FieldBlock):
     """Custom block for time / duration fields.
 
-    Handles conversion between string representations of durations and timedelta objects.
+    Handles conversion between string representations of durations and timedelta objects
     """
 
     def __init__(

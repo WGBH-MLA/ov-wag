@@ -26,6 +26,7 @@ from aapb_pss.models import (
     AAPBPssRelatedExhibit,
     AAPBPssRelatedPrimarySourceSet,
 )
+from authors.models import AAPBPssAuthorsOrderable, Author
 from cmless.models import PrimarySourceSet
 from cmless.parse import markdownify, parse_cmless_thumbnail
 
@@ -129,6 +130,18 @@ def unique_slug(slug: str) -> str:
     return slug
 
 
+def create_authors(author: str | None) -> list[AAPBPssAuthorsOrderable]:
+    """Turns 'Name, Title, Affiliation' into an Author with name and title"""
+    name, _, title = (author or '').partition(',')
+    name = name.strip()
+    if not name:
+        return []
+    author_obj, created = Author.objects.get_or_create(
+        name=name, defaults={'title': ' '.join(title.split())}
+    )
+    return [AAPBPssAuthorsOrderable(author=author_obj)]
+
+
 def create_pss_page(pss: PrimarySourceSet) -> AAPBPrimarySourceSet:
     title = clean_title(pss.title)
     fields = {}
@@ -142,7 +155,6 @@ def create_pss_page(pss: PrimarySourceSet) -> AAPBPrimarySourceSet:
     page = AAPBPrimarySourceSet(
         title=title,
         slug=unique_slug(pss.slug),
-        created_by=pss.author or '',
         subjects=markdownify(pss.subjects) if pss.subjects else '',
         introduction=markdownify(pss.introduction) if pss.introduction else '',
         teaching_tips=markdownify(pss.teachingtips) if pss.teachingtips else '',
@@ -154,6 +166,8 @@ def create_pss_page(pss: PrimarySourceSet) -> AAPBPrimarySourceSet:
         **fields,
     )
     aapb.add_child(instance=page)
+    page.authors.set(create_authors(pss.author))
+    page.save()
     return page
 
 
