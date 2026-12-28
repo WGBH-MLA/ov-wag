@@ -15,6 +15,7 @@ from functools import cache
 
 import requests
 from django.core.files.base import ContentFile
+from wagtail.documents.models import Document
 from wagtail.images.models import Image
 
 from aapb_collections.models import AAPBCollection
@@ -70,6 +71,21 @@ def download_image(
     return image
 
 
+def download_document(url: str, title: str) -> Document | None:
+    filename = url.split('/')[-1]
+    try:
+        response = requests.get(url, timeout=60)
+        response.raise_for_status()
+    except requests.RequestException as e:
+        print(f"Failed to download document from {url}: {e}")
+        return None
+    document = Document(
+        file=ContentFile(response.content, name=filename), title=title[:255]
+    )
+    document.save()
+    return document
+
+
 def parse_cliptime(cliptime: str | None) -> dict[str, timedelta]:
     """
     Parses a cmless clip time, "start,end" in seconds, e.g. "1358.6,1513"
@@ -118,13 +134,16 @@ def create_pss_page(pss: PrimarySourceSet) -> AAPBPrimarySourceSet:
     fields = {}
     if pss.cover:
         fields['cover_image'] = download_image(pss.cover, title=title, alt=title)
+    if pss.pdflink:
+        fields['pdf_document'] = download_document(
+            pss.pdflink, title=f'{title} Teaching Tips'
+        )
 
     page = AAPBPrimarySourceSet(
         title=title,
         slug=unique_slug(pss.slug),
         created_by=pss.author or '',
         subjects=markdownify(pss.subjects) if pss.subjects else '',
-        pdf_link=pss.pdflink or '',
         introduction=markdownify(pss.introduction) if pss.introduction else '',
         teaching_tips=markdownify(pss.teachingtips) if pss.teachingtips else '',
         additional_resources=(

@@ -4,11 +4,20 @@ from wagtail_headless_preview.models import HeadlessMixin
 from ov_collections.blocks import AAPBRecordsBlock
 from modelcluster.fields import ParentalKey
 from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
+from rest_framework.fields import Field
 from wagtail.api import APIField
+from wagtail.api.utils import get_full_url
 from wagtail.images.api.fields import ImageRenditionField
 from wagtail.fields import RichTextField, StreamField
 from wagtail.models import Orderable, Page
 from wagtail.search import index
+
+
+class DocumentUrlField(Field):
+    """Serializes a document foreign key as its full download URL."""
+
+    def to_representation(self, document):
+        return get_full_url(self.context['request'], document.url)
 
 
 class AAPBPrimarySourceSet(HeadlessMixin, Page):
@@ -41,8 +50,13 @@ class AAPBPrimarySourceSet(HeadlessMixin, Page):
 
     subjects = RichTextField(blank=True)
 
-    pdf_link = models.URLField(
-        blank=True, help_text='Direct URL to the downloadable teaching-tips PDF.'
+    pdf_document = models.ForeignKey(
+        'wagtaildocs.Document',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='+',
+        help_text='Downloadable teaching-tips PDF.',
     )
 
     introduction = RichTextField(blank=True)
@@ -78,7 +92,7 @@ class AAPBPrimarySourceSet(HeadlessMixin, Page):
                 FieldPanel('cover_image', heading='Cover Image'),
                 FieldPanel('created_by', heading='Created by'),
                 FieldPanel('subjects', heading='Subjects'),
-                FieldPanel('pdf_link', heading='Teaching Tips PDF'),
+                FieldPanel('pdf_document', heading='Teaching Tips PDF'),
                 FieldPanel('introduction', heading='Introduction & Context'),
             ],
             heading='Introduction & Context',
@@ -132,7 +146,7 @@ class AAPBPrimarySourceSet(HeadlessMixin, Page):
         APIField('created_by'),
         APIField('introduction'),
         APIField('teaching_tips'),
-        APIField('pdf_link'),
+        APIField('pdf_link', serializer=DocumentUrlField(source='pdf_document')),
         APIField('additional_resources'),
         APIField('references'),
         APIField('other_exhibits'),
