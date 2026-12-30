@@ -133,6 +133,10 @@ class BaseCollection(HeadlessMixin, Page):
             'hero_image',
             serializer=ImageRenditionField('fill-1600x500'),
         ),
+        APIField(
+            'hero_thumb',
+            serializer=ImageRenditionField('fill-480x270', source='hero_image'),
+        ),
         APIField('special_collections'),
     ]
 

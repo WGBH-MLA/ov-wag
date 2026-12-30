@@ -12,11 +12,15 @@ from wagtail.blocks import (
     URLBlock,
     ChoiceBlock,
 )
-from wagtail.images.api.fields import ImageRenditionField
 from wagtail.images.blocks import ImageBlock
 
 
 class DurationBlock(FieldBlock):
+    """Custom block for time / duration fields.
+
+    Handles conversion between string representations of durations and timedelta objects
+    """
+
     def __init__(
         self, required=True, help_text=None, format=None, validators=(), **kwargs
     ):
@@ -46,24 +50,6 @@ class DurationBlock(FieldBlock):
         icon = 'time'
 
 
-class CustomImageBlock(ImageBlock):
-    """Custom ImageBlock that allows specifying a rendition for the API representation.
-
-    Note: this is not used directly in Wagtail, but is used by the AAPBRecordsBlock to
-    specify a rendition for the thumbnail field.
-
-    """
-
-    def __init__(self, rendition=None, *args, **kwargs):
-        self.rendition = rendition
-        super().__init__(*args, **kwargs)
-
-    def get_api_representation(self, value, context=None):
-        if value:
-            return ImageRenditionField(self.rendition).to_representation(value)
-        return None
-
-
 class AAPBRecordsBlock(StructBlock):
     """AAPB Records block
 
@@ -90,7 +76,14 @@ class AAPBRecordsBlock(StructBlock):
         features=['italic'],
     )
 
-    thumbnail = CustomImageBlock(
+    description = RichTextBlock(
+        required=False,
+        max_length=1024,
+        features=['italic', 'bold'],
+        help_text='For use in Primary Source Sets Only',
+    )
+
+    thumbnail = ImageBlock(
         required=False,
         help_text='Optional thumbnail for the group. If not provided, the first record will be used as the thumbnail.',  # noqa: E501
         rendition='width-400',
@@ -118,12 +111,12 @@ class AAPBRecordsBlock(StructBlock):
 
     start_time = DurationBlock(
         required=False,
-        help_text='Start time for the group',
+        help_text='Start time for the media',
     )
 
     end_time = DurationBlock(
         required=False,
-        help_text='End time for the group',
+        help_text='End time for the media',
     )
 
     access_level = ChoiceBlock(
@@ -146,7 +139,6 @@ class AAPBRecordsBlock(StructBlock):
             and data.get('end_time')
             and data['start_time'] > data['end_time']
         ):
-
             raise ValidationError('Start time must be before end time')
         return data
 

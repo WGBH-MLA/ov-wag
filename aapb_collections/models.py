@@ -1,4 +1,4 @@
-from ov_collections.blocks import AAPBRecordsBlock, VimeoVideoBlock, YouTubeVideoBlock
+from ov_collections.blocks import AAPBRecordsBlock
 from ov_collections.models import BaseCollection
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.api import APIField
@@ -46,6 +46,11 @@ class AAPBCollection(BaseCollection):
 
     # Fields
 
+    video_embed = models.URLField(
+        blank=True,
+        help_text='Youtube, Vimeo, or other video embed URL',
+    )
+
     content = StreamField(
         [
             (
@@ -53,7 +58,6 @@ class AAPBCollection(BaseCollection):
                 RichTextBlock(label='Collection Background', icon='doc-full-inverse'),
             ),
             ('funders', RichTextBlock(icon='group')),
-            ('help', RichTextBlock(icon='help')),
             (
                 'resources',
                 RichTextBlock(label='Other Resources', icon='doc-full-inverse'),
@@ -63,9 +67,12 @@ class AAPBCollection(BaseCollection):
                 RichTextBlock(label='Suggested Searches', icon='doc-full-inverse'),
             ),
             ('timeline', RichTextBlock(icon='clock')),
-            ('vimeo', VimeoVideoBlock(label='Vimeo')),
-            ('youtube', YouTubeVideoBlock(label='YouTube')),
         ]
+    )
+
+    other_embeds = models.TextField(
+        blank=True,
+        help_text='Paste iframe code for embeds you want to appear within collection Summary (maps, video, etc.)',  # noqa: E501
     )
 
     featured_items = StreamField(
@@ -100,11 +107,14 @@ class AAPBCollection(BaseCollection):
 
     content_panels: ClassVar[list[FieldPanel]] = [
         *BaseCollection.content_panels,
-        FieldPanel('content'),
+        FieldPanel('video_embed'),
+        FieldPanel(
+            'content',
+            help_text='Background, funders, resources, suggested searches, and timeline',  # noqa: E501
+        ),
+        FieldPanel('other_embeds'),
         MultiFieldPanel(
             [FieldPanel('featured_items')],
-            heading='Featured Items',
-            help_text='Featured items in the collection, such as records or exhibits.',
         ),
         MultiFieldPanel(
             [
@@ -116,11 +126,7 @@ class AAPBCollection(BaseCollection):
         ),
     ]
 
-    promote_panels: ClassVar[list[FieldPanel]] = [
-        FieldPanel('tags', heading='Tags'),
-        *BaseCollection.promote_panels,
-    ]
-
+    promote_panels: ClassVar[list[FieldPanel]] = BaseCollection.promote_panels
     # Search and indexing
     search_fields: ClassVar[
         list[index.SearchField | index.FilterField | index.AutocompleteField]
@@ -129,12 +135,13 @@ class AAPBCollection(BaseCollection):
         index.SearchField('content'),
         index.RelatedFields('tags', [index.SearchField('name', partial_match=True)]),
     ]
-
     # API Fields
 
     api_fields: ClassVar[list[APIField]] = [
         *BaseCollection.api_fields,
+        APIField('video_embed'),
         APIField('content'),
+        APIField('other_embed'),
         APIField('featured_items'),
         APIField('sort_by'),
         APIField('sort_order'),

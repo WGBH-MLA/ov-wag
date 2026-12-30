@@ -35,9 +35,10 @@ INSTALLED_APPS = [
     'exhibits',
     'ov_collections',
     'ov_wag',
-    'tags',
     'aapb_collections',
     'aapb_exhibits',
+    'aapb_pss',
+    'tags',
     'search',
     'wagtail.contrib.forms',
     'wagtail.contrib.redirects',
@@ -196,6 +197,12 @@ MEDIA_URL = '/media/'
 # Wagtail settings
 
 WAGTAIL_SITE_NAME = 'Open Vault'
+
+# Wagtail documents
+WAGTAILDOCS_CONTENT_TYPES = {'pdf': 'application/pdf'}
+WAGTAILDOCS_INLINE_CONTENT_TYPES = ['application/pdf']
+WAGTAILDOCS_EXTENSIONS = ['pdf']
+WAGTAILDOCS_MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10MB
 
 # Search
 # https://docs.wagtail.io/en/stable/topics/search/backends.html
