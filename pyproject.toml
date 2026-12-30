@@ -24,7 +24,7 @@ dependencies = [
 dev = ["black>=26.1.0,<26.13", "ruff>=0.15.1,<0.18.0", "pre-commit>=4.5.1,<4.7"]
 
 [project.optional-dependencies]
-cli = ["typer>=0.24.0,<0.30", "loguru>=0.7.3,<0.9.0", "trogon~=0.6.0"]
+cli = ["typer>=0.24.0,<0.31", "loguru>=0.7.3,<0.9.0", "trogon~=0.6.0"]
 production = ["gunicorn>=25.1,<27.1", "django-storages[s3]~=1.14.6"]
 test = [
     "pytest>=8.4,<9.3",
