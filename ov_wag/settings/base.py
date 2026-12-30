@@ -200,8 +200,8 @@ WAGTAIL_SITE_NAME = 'Open Vault'
 
 # Wagtail documents
 WAGTAILDOCS_CONTENT_TYPES = {'pdf': 'application/pdf'}
-WAGTAILDOCS_INLINE_CONTENT_TYPES = ["application/pdf"]
-WAGTAILDOCS_EXTENSIONS = ["pdf"]
+WAGTAILDOCS_INLINE_CONTENT_TYPES = ['application/pdf']
+WAGTAILDOCS_EXTENSIONS = ['pdf']
 WAGTAILDOCS_MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10MB
 
 # Search
